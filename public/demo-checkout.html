@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout de Prueba Flow.cl — Apoya al Balong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="mode-banner">
+    <strong>SIMULADOR LOCAL DE FLOW.CL:</strong> Esta pantalla solo existe cuando <code>FLOW_MODE=demo</code>. No se realizan cobros reales.
+  </div>
+
+  <main class="page-shell">
+    <div class="container">
+      <div class="panel narrow-card">
+        <div class="status-hero">
+          <span class="status-badge pending">Ambiente de Prueba Local</span>
+          <h1 class="section-title" style="margin-bottom:8px;">Simulación de pago Flow.cl</h1>
+          <p class="section-sub">
+            Elige qué respuesta debe devolver Flow.cl al webhook del servidor para probar cada escenario.
+          </p>
+        </div>
+
+        <div id="demoError" class="form-alert error" hidden></div>
+
+        <div id="orderSummary" class="fee-box" style="margin-bottom:22px;">
+          <p style="margin:0;color:var(--text-secondary);">Cargando orden de prueba...</p>
+        </div>
+
+        <div style="display:grid;gap:12px;">
+          <button id="btnPay" type="button" class="btn btn-primary btn-lg btn-block" disabled>
+            ✓ Simular Pago Exitoso (Webpay / Flow)
+          </button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <button id="btnReject" type="button" class="btn btn-danger btn-block" disabled>
+              ✕ Simular Rechazo
+            </button>
+            <button id="btnCancel" type="button" class="btn btn-ghost btn-block" disabled>
+              Anular y volver
+            </button>
+          </div>
+        </div>
+
+        <p style="text-align:center;font-size:0.8rem;color:var(--text-muted);margin:18px 0 0;">
+          En <code>FLOW_MODE=sandbox</code> o <code>production</code>, el navegador redirige directamente a la pasarela oficial de <strong>flow.cl</strong>.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { escapeHtml, formatClp } from '/js/common.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token') || '';
+    const errBox = document.getElementById('demoError');
+    const summary = document.getElementById('orderSummary');
+    const buttons = ['btnPay', 'btnReject', 'btnCancel'].map((id) => document.getElementById(id));
+
+    async function load() {
+      if (!token) {
+        errBox.textContent = 'Falta el token de sesión demo.';
+        errBox.hidden = false;
+        return;
+      }
+      const res = await fetch(`/api/demo/order?token=${encodeURIComponent(token)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.error || 'Orden no encontrada.';
+        errBox.hidden = false;
+        return;
+      }
+      summary.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">
+          <div>
+            <small style="color:var(--text-muted);display:block;font-weight:700;">ORDEN COMERCIO</small>
+            <strong style="font-family:var(--font-mono);font-size:0.88rem;">${escapeHtml(data.commerceOrder)}</strong>
+          </div>
+          <div>
+            <small style="color:var(--text-muted);display:block;font-weight:700;">APOYO</small>
+            <strong>${escapeHtml(data.tierName ? `Socio ${data.tierName}` : 'Aporte Voluntario')}</strong>
+          </div>
+          <div>
+            <small style="color:var(--text-muted);display:block;font-weight:700;">APODO</small>
+            <strong>${escapeHtml(data.displayName)}</strong>
+          </div>
+          <div>
+            <small style="color:var(--text-muted);display:block;font-weight:700;">MONTO A SIMULAR</small>
+            <strong style="color:var(--green);font-family:var(--font-display);font-size:1.7rem;">${formatClp(data.amountClp)} CLP</strong>
+          </div>
+        </div>
+        ${data.message ? `<p style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--border-subtle);color:var(--text-secondary);">“${escapeHtml(data.message)}”</p>` : ''}
+      `;
+      buttons.forEach((b) => (b.disabled = false));
+    }
+
+    async function complete(outcome) {
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const res = await fetch('/api/demo/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, outcome }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error simulando confirmación.');
+        window.location.href = data.redirectUrl;
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.hidden = false;
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    }
+
+    document.getElementById('btnPay').addEventListener('click', () => complete('paid'));
+    document.getElementById('btnReject').addEventListener('click', () => complete('rejected'));
+    document.getElementById('btnCancel').addEventListener('click', () => complete('canceled'));
+
+    load();
+  </script>
+</body>
+</html>

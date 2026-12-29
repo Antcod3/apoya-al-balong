@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: apoya-al-balong
+    runtime: node
+    plan: free
+    buildCommand: npm run check
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLOW_MODE
+        value: sandbox
+      - key: FLOW_API_KEY
+        sync: false
+      - key: FLOW_SECRET_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: YOUTUBE_CHANNEL_HANDLE
+        value: "@ElBalong"
+      - key: YOUTUBE_LIVE_VIDEO_ID
+        sync: false
+      - key: YOUTUBE_CHANNEL_ID
+        sync: false
+      - key: DATA_FILE
+        value: /data/store.json
+    disk:
+      name: balong-data
+      mountPath: /data
+      sizeGB: 1

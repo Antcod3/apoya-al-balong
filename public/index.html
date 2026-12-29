@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apoya al Balong — Aportes, Membresías y Stickers en Vivo con Flow.cl</title>
+  <meta name="description" content="Apoya directamente al canal El Balong con Flow.cl (Webpay, CuentaRUT, Crédito) sin perder el 30% de comisión en YouTube. Hazte socio, descarga tu pack de stickers y aparece en vivo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="demoBanner" class="mode-banner" hidden>
+    <strong>MODO PRUEBA LOCAL:</strong> Flow.cl está simulado para que pruebes el aporte, los stickers, el carnet y la alerta OBS sin cobros reales. Al agregar tus llaves en <code>.env</code> pasa a Sandbox o Producción real.
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand" aria-label="Inicio Apoya al Balong">
+        <img src="/assets/balong-crest.jpg" alt="Escudo El Balong" class="brand-crest" />
+        <span class="brand-text">
+          <span class="brand-title">Apoya al <span>Balong</span></span>
+          <span class="brand-sub">Comunidad Futbolera</span>
+        </span>
+      </a>
+
+      <nav id="navLinks" class="nav-links" aria-label="Navegación principal">
+        <a href="#apoyar">Aportar</a>
+        <a href="#membresias">Membresías</a>
+        <a href="#stickers">Stickers</a>
+        <a href="#envivo">En Vivo</a>
+        <a href="#calculadora">Comisiones</a>
+        <a id="githubNavLink" href="#" target="_blank" rel="noopener" hidden>GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#envivo" class="live-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          En Vivo
+        </a>
+        <a href="#apoyar" class="btn btn-primary btn-sm">Aportar</a>
+        <button id="menuToggle" type="button" class="menu-toggle" aria-expanded="false" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">⚽ Pago directo en Chile con Flow.cl</span>
+          <h1 class="hero-title">
+            Que tu apoyo se quede <span class="accent-green">en la cancha</span>,<br />
+            no en <span class="accent-gold">comisiones</span>.
+          </h1>
+          <p class="hero-copy">
+            En YouTube, hasta un 30% (y aún más desde iPhone) se va en comisiones. Aportando directo en <strong>Apoya al Balong</strong> con Webpay, CuentaRUT o transferencia vía <strong>Flow.cl</strong>, más del 96% llega al canal y te llevas tu <strong>pack de stickers</strong>, carnet digital y alerta en pantalla durante el en vivo.
+          </p>
+          <div class="hero-ctas">
+            <a href="#apoyar" class="btn btn-primary btn-lg">Aportar ahora con Flow.cl</a>
+            <a href="#membresias" class="btn btn-ghost btn-lg">Ver Membresías</a>
+          </div>
+          <div class="trust-row">
+            <span class="trust-item"><span class="trust-check">✓</span> Webpay, Débito, CuentaRUT y Crédito</span>
+            <span class="trust-item"><span class="trust-check">✓</span> Entrega inmediata de stickers PNG</span>
+            <span class="trust-item"><span class="trust-check">✓</span> Cero datos de tarjeta en nuestro sitio</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Meta mensual del canal">
+          <div class="hero-card-head">
+            <span class="hero-card-label">Meta del Mes</span>
+            <span id="goalPercent" class="pct-badge">0%</span>
+          </div>
+          <h2 id="goalLabel" class="hero-card-goal">Micrófonos Pro y Transmisiones Full HD</h2>
+          <div class="progress-track" role="progressbar" aria-label="Progreso hacia la meta mensual">
+            <div id="goalFill" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span>Recaudado: <strong id="goalRaised">$0</strong></span>
+            <span>Meta: <strong id="goalTarget">$350.000</strong></span>
+          </div>
+          <div class="hero-stats-grid">
+            <div class="mini-stat">
+              <span class="mini-stat-value green">96,6%</span>
+              <span class="mini-stat-label">Llega al canal</span>
+            </div>
+            <div class="mini-stat">
+              <span id="statMembers" class="mini-stat-value gold">0</span>
+              <span class="mini-stat-label">Socios activos</span>
+            </div>
+            <div class="mini-stat">
+              <span id="statSupporters" class="mini-stat-value">0</span>
+              <span class="mini-stat-label">Aportes mes</span>
+            </div>
+          </div>
+          <p id="goalDemoNote" class="demo-data-note" hidden>
+            * Cifra ilustrativa en modo prueba local hasta recibir el primer aporte confirmado.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== APORTE VOLUNTARIO + FLOW.CL ===== -->
+    <section id="apoyar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Aporte directo vía Flow.cl</span>
+          <h2 class="section-title">Deja tu aliento y desbloquea tu sticker</h2>
+          <p class="section-sub">
+            Elige un aporte voluntario o un pase mensual de socio. Al confirmarse el pago en Flow.cl, tu mensaje sale en vivo en el stream y descargas tus stickers al instante.
+          </p>
+        </div>
+
+        <div class="donate-grid">
+          <form id="supportForm" class="panel" novalidate>
+            <div class="mode-switch" role="tablist" aria-label="Tipo de apoyo">
+              <button id="tabDonation" type="button" role="tab" aria-selected="true" class="mode-tab active">
+                Aporte Voluntario
+              </button>
+              <button id="tabMembership" type="button" role="tab" aria-selected="false" class="mode-tab">
+                Hazte Socio (30 días)
+              </button>
+            </div>
+
+            <div id="recurringHint" class="form-alert success" data-use-recurring="0" hidden></div>
+            <div id="formAlert" class="form-alert error" role="alert" hidden></div>
+
+            <div id="donationAmountWrap" class="form-group">
+              <label class="field-label" for="customAmount">
+                <span>Monto de tu aporte (CLP)</span>
+                <small>Mínimo $1.000 CLP</small>
+              </label>
+              <div class="preset-grid">
+                <button type="button" class="preset-btn" data-preset="2000">$2.000</button>
+                <button type="button" class="preset-btn active" data-preset="5000">$5.000</button>
+                <button type="button" class="preset-btn" data-preset="10000">$10.000</button>
+                <button type="button" class="preset-btn" data-preset="20000">$20.000</button>
+              </div>
+              <div class="amount-input-wrap">
+                <span class="amount-prefix">$</span>
+                <input id="customAmount" class="input" type="number" min="1000" max="500000" step="500" value="5000" inputmode="numeric" />
+                <span class="amount-suffix">CLP</span>
+              </div>
+            </div>
+
+            <div id="membershipTierWrap" class="form-group" hidden>
+              <span class="field-label"><span>Elige tu categoría de Socio</span></span>
+              <div class="tier-picker-grid">
+                <button type="button" class="tier-chip" data-tier-chip="hincha">
+                  <strong>Hincha</strong>
+                  <span>$2.990 / mes</span>
+                </button>
+                <button type="button" class="tier-chip active" data-tier-chip="titular">
+                  <strong>Titular</strong>
+                  <span>$5.990 / mes</span>
+                </button>
+                <button type="button" class="tier-chip" data-tier-chip="capitan">
+                  <strong>Capitán</strong>
+                  <span>$11.990 / mes</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label" for="displayName">Tu nombre o apodo</label>
+                <input id="displayName" class="input" type="text" maxlength="36" placeholder="Ej: MatiColo, CamiUC..." required />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="donorEmail">Correo (para Flow y recibo)</label>
+                <input id="donorEmail" class="input" type="email" maxlength="120" placeholder="tucorreo@ejemplo.cl" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="donorMessage">
+                <span>Mensaje para el en vivo y el Muro</span>
+                <small id="msgCounter">0/160</small>
+              </label>
+              <textarea id="donorMessage" class="textarea" maxlength="160" placeholder="¡Saludos desde Conce! ¿Qué les pareció el partido de ayer?"></textarea>
+            </div>
+
+            <div class="form-group">
+              <span class="field-label">
+                <span>Elige el sticker que aparecerá en tu alerta</span>
+                <small>Haz clic en uno con candado para ajustar el monto</small>
+              </span>
+              <div id="stickerPicker" class="sticker-picker"></div>
+            </div>
+
+            <button id="submitPayBtn" type="submit" class="btn btn-primary btn-lg btn-block">
+              <span id="submitAmountText">Aportar $5.000 con Flow.cl</span> →
+            </button>
+
+            <div class="payment-badges" aria-label="Medios de pago aceptados a través de Flow.cl">
+              <span class="pay-chip">Flow.cl Oficial</span>
+              <span class="pay-chip">Webpay Plus</span>
+              <span class="pay-chip">Débito / CuentaRUT</span>
+              <span class="pay-chip">Crédito</span>
+              <span class="pay-chip">Otros medios Flow</span>
+            </div>
+          </form>
+
+          <aside class="breakdown-card">
+            <div class="sticker-spotlight">
+              <img id="spotlightImg" src="/api/stickers/golazo.svg?preview=1" alt="Sticker seleccionado" />
+              <div class="spotlight-meta">
+                <small>Sticker de regalo en vivo</small>
+                <h4 id="spotlightTitle">¡GOLAZO!</h4>
+                <p id="spotlightDesc">Incluido con tu aporte en formato PNG transparente 512×512.</p>
+              </div>
+            </div>
+
+            <div class="fee-box">
+              <h3>¿Cuánto llega realmente al canal?</h3>
+
+              <div class="fee-bar-row">
+                <div class="fee-bar-head">
+                  <span><strong>Flow.cl</strong> (2,89% + IVA)</span>
+                  <strong id="flowNetValue" style="color:var(--green);">$4.828 (97%)</strong>
+                </div>
+                <div class="fee-bar-track"><div id="flowBar" class="fee-bar-fill flow" style="width:96.6%"></div></div>
+              </div>
+
+              <div class="fee-bar-row">
+                <div class="fee-bar-head">
+                  <span>YouTube Web (reparto 70/30)</span>
+                  <strong id="ytNetValue" style="color:#ff99a3;">$3.500 (70%)</strong>
+                </div>
+                <div class="fee-bar-track"><div id="ytBar" class="fee-bar-fill yt" style="width:70%"></div></div>
+              </div>
+
+              <div class="fee-bar-row">
+                <div class="fee-bar-head">
+                  <span>YouTube desde iPhone / iOS</span>
+                  <strong id="iosNetValue" style="color:#c8989e;">~$2.450 (~49%)</strong>
+                </div>
+                <div class="fee-bar-track"><div id="iosBar" class="fee-bar-fill ios" style="width:49%"></div></div>
+              </div>
+
+              <div class="fee-savings-pill">
+                <span>Extra directo al Balong<br /><small style="color:var(--text-muted);">vs Super Chat / Membresía YouTube</small></span>
+                <strong id="extraGainValue">+$1.328</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MEMBRESÍAS ===== -->
+    <section id="membresias" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Club de Socios</span>
+          <h2 class="section-title">Hazte Socio del Balong</h2>
+          <p class="section-sub">
+            Elige tu camiseta. Todos los planes incluyen stickers descargables, carnet digital verificable y alerta en vivo en los directos.
+          </p>
+        </div>
+
+        <div id="tiersGrid" class="tiers-grid"></div>
+
+        <p class="billing-note">
+          Puedes pagar un <strong>Pase de 30 días</strong> sin ataduras usando Webpay/CuentaRUT, o activar <strong>Suscripción Automática</strong> con tu tarjeta registrada directamente en Flow.cl (cancela cuando quieras).
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== GALERÍA DE STICKERS ===== -->
+    <section id="stickers" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Regalo por tu aporte</span>
+          <h2 class="section-title">Pack Oficial de Stickers Futboleros</h2>
+          <p class="section-sub">
+            Diseños die-cut en alta resolución (512×512 PNG con fondo transparente) listos para usar en WhatsApp, Discord, Telegram y en nuestras alertas del en vivo.
+          </p>
+        </div>
+
+        <div id="stickersGrid" class="stickers-grid"></div>
+
+        <div class="honest-callout">
+          <div class="honest-icon" aria-hidden="true">ℹ</div>
+          <div>
+            <h4>Transparencia total sobre cómo funcionan los stickers con YouTube</h4>
+            <p>
+              YouTube no permite que páginas externas agreguen emojis nativos dentro del teclado de su chat oficial (eso solo ocurre en membresías nativas de YouTube). Por eso, al aportar por <strong>Flow.cl</strong> obtienes tres ventajas reales: <strong>1)</strong> tus <strong>stickers PNG transparentes</strong> descargables para WhatsApp/Discord/Telegram, <strong>2)</strong> tu <strong>sticker + mensaje aparecen en grande en la pantalla del en vivo</strong> vía nuestra alerta OBS, y <strong>3)</strong> tu <strong>Folio de Socio</strong> y mensajes destacados en el Muro de la Hinchada aquí mismo.
+            </p>
+          </div>
+        </div>
+
+        <div class="recover-bar">
+          <div>
+            <h4>¿Ya aportaste y quieres volver a descargar tus stickers o carnet?</h4>
+            <p>Ingresa tu Folio (ej: <code>BLG-0001</code>) y el mismo correo que usaste en Flow.cl.</p>
+            <p id="recoverAlert" style="color:#ff99a3;font-size:0.84rem;margin-top:6px;" hidden></p>
+          </div>
+          <form id="recoverForm" class="recover-form">
+            <input id="recoverFolio" class="input" type="text" placeholder="BLG-0001" required />
+            <input id="recoverEmail" class="input" type="email" placeholder="tu@correo.cl" required />
+            <button type="submit" class="btn btn-ghost btn-sm">Recuperar Pack</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EN VIVO + MURO DE LA HINCHADA ===== -->
+    <section id="envivo" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Transmisión & Chat en Vivo</span>
+          <h2 class="section-title">Sigue el directo y participa en el muro</h2>
+          <p class="section-sub">
+            Los aportes confirmados por Flow.cl disparan automáticamente la alerta animada en OBS Studio y aparecen destacados en el Muro de la Hinchada.
+          </p>
+        </div>
+
+        <div class="live-grid">
+          <div class="panel">
+            <div id="youtubeFrame" class="stream-frame">
+              <div class="stream-placeholder">
+                <span class="live-pill"><span class="live-dot"></span> Listo para YouTube Live</span>
+                <h3>Conecta tu señal de YouTube</h3>
+                <p>
+                  Agrega <code>YOUTUBE_LIVE_VIDEO_ID</code> o <code>YOUTUBE_CHANNEL_ID</code> en tu archivo <code>.env</code> y tu directo aparecerá aquí automáticamente.
+                </p>
+                <a href="/overlay.html?preview=1" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                  Probar Alerta OBS en Vivo ↗
+                </a>
+              </div>
+            </div>
+            <div class="stream-footer">
+              <a id="youtubeChannelLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+                Ir al canal @ElBalong
+              </a>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="/overlay.html?preview=1" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+                  Vista previa Overlay OBS
+                </a>
+                <a href="/reconciliacion.html" class="btn btn-ghost btn-sm">
+                  Panel Creador
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel wall-card">
+            <div class="wall-head">
+              <h3>Muro de la Hinchada</h3>
+              <span class="pay-chip" style="color:var(--green);border-color:var(--border-green);">Tiempo real</span>
+            </div>
+            <div id="wallList" class="wall-list" aria-live="polite"></div>
+            <form id="wallForm" class="wall-form">
+              <div id="wallAlert" class="form-alert error" style="margin:0;" hidden></div>
+              <input id="wallName" class="input" type="text" maxlength="36" placeholder="Tu apodo para el chat" required />
+              <div class="wall-form-row">
+                <input id="wallMessage" class="input" type="text" maxlength="160" placeholder="Deja tu mensaje para el directo..." required />
+                <button id="wallSubmitBtn" type="submit" class="btn btn-primary btn-sm">Enviar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CALCULADORA ===== -->
+    <section id="calculadora" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Transparencia Financiera</span>
+          <h2 class="section-title">¿Por qué Flow.cl vence a YouTube?</h2>
+          <p class="section-sub">
+            Calcula cuánto más ingresa tu canal cada mes usando las tarifas públicas de Flow.cl (2,89% + IVA en abono al 3er día hábil) frente al 30% estándar de YouTube.
+          </p>
+        </div>
+
+        <div class="panel calc-grid">
+          <div>
+            <div class="form-group">
+              <label class="field-label" for="calcMembers">
+                <span>Cantidad de socios / aportantes al mes</span>
+                <strong id="calcMembersVal" style="color:var(--green);">50 socios</strong>
+              </label>
+              <input id="calcMembers" class="range-input" type="range" min="10" max="500" step="10" value="50" />
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="field-label" for="calcTicket">
+                <span>Aporte mensual promedio (CLP)</span>
+                <strong id="calcTicketVal" style="color:var(--gold);">$5.000 / mes</strong>
+              </label>
+              <input id="calcTicket" class="range-input" type="range" min="2000" max="20000" step="500" value="5000" />
+            </div>
+            <p style="margin:18px 0 0;font-size:0.82rem;color:var(--text-muted);">
+              * Referencia: Flow.cl abono 3er día hábil = 2,89% + 19% IVA (3,44% efectivo, sin costo fijo). YouTube retiene 30% en web; en iOS se suma comisión de App Store antes del reparto.
+            </p>
+          </div>
+
+          <div class="calc-results">
+            <div class="calc-stat">
+              <span>Total aportado</span>
+              <strong id="calcGross">$250.000</strong>
+            </div>
+            <div class="calc-stat">
+              <span>Con YouTube Web (70%)</span>
+              <strong id="calcYtNet" style="color:#ff99a3;">$175.000</strong>
+            </div>
+            <div class="calc-stat" style="grid-column:1 / -1;border-color:var(--border-green);">
+              <span>Con Flow.cl (96,6%)</span>
+              <strong id="calcFlowNet" style="color:var(--green);">$241.402</strong>
+            </div>
+            <div class="calc-stat winner">
+              <span>Ingreso extra directo al Balong</span>
+              <strong id="calcExtraMonth">+$66.402 / mes</strong>
+              <span id="calcExtraYear" style="text-transform:none;letter-spacing:0;margin-top:6px;color:#d6e9de;">
+                Eso equivale a $796.824 extra al año directo para el canal.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Dudas Frecuentes</span>
+          <h2 class="section-title">Preguntas rápidas</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Es seguro pagar en Apoya al Balong?</summary>
+            <div class="faq-body">
+              Sí. Nunca tocamos ni guardamos los datos de tu tarjeta. El pago ocurre íntegramente en la pasarela segura de <strong>Flow.cl</strong> (Webpay Plus, débito/CuentaRUT, crédito y otros medios chilenos). Además, solo desbloqueamos beneficios cuando el webhook firmado de Flow confirma el estado real del pago en nuestro servidor.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo recibo y uso mis stickers de regalo?</summary>
+            <div class="faq-body">
+              Apenas Flow confirma tu pago, vuelves a tu página de comprobante donde descargas los stickers en <strong>PNG transparente (512×512)</strong> listos para WhatsApp, Discord o Telegram, junto con tu <strong>Carnet Digital de Socio</strong>. Además, tu sticker y mensaje aparecen en la pantalla del en vivo a través de nuestra alerta OBS.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuál es la diferencia entre Pase 30 días y Suscripción Automática?</summary>
+            <div class="faq-body">
+              El <strong>Pase 30 días</strong> es un pago único mensual compatible con CuentaRUT, débito, crédito y cualquier medio de Flow (no se renueva solo). La <strong>Suscripción Automática</strong> registra tu tarjeta directamente en Flow.cl para cobro mensual recurrente una vez que el administrador configura los IDs de plan (<code>FLOW_PLAN_*</code>).
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo se integra esto con GitHub y OBS Studio?</summary>
+            <div class="faq-body">
+              Todo el código está preparado para subirse directo a un repositorio de GitHub con CI automático (<code>.github/workflows/ci.yml</code>), despliegue fácil en Render/Railway/Docker y la ruta <code>/overlay.html</code> pensada como <em>Fuente de Navegador (Browser Source)</em> transparente de 1280×720 en OBS Studio.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <div class="brand">
+            <img src="/assets/balong-crest.jpg" alt="El Balong" class="brand-crest" />
+            <span class="brand-text">
+              <span class="brand-title">Apoya al <span>Balong</span></span>
+              <span class="brand-sub">Comunidad directa sin intermediarios caros</span>
+            </span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="#apoyar">Aportar</a>
+          <a href="#membresias">Membresías</a>
+          <a href="#stickers">Stickers</a>
+          <a href="/overlay.html?preview=1">Overlay OBS</a>
+          <a href="/reconciliacion.html">Panel de Reconciliación</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Apoya al Balong. Pagos procesados de forma segura a través de Flow.cl (Chile).</span>
+        <span>Aportes voluntarios sin relación de afiliación con YouTube / Google.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

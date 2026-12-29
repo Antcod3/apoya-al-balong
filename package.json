@@ -1,0 +1,27 @@
+{
+  "name": "apoya-al-balong",
+  "version": "1.0.0",
+  "description": "Plataforma futbolera de aportes voluntarios, membresías y stickers en vivo para El Balong con integración real a Flow.cl y OBS/YouTube.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "check": "node --check src/config.js && node --check src/stickers.js && node --check src/flow.js && node --check src/store.js && node --check src/server.js"
+  },
+  "keywords": [
+    "flow-cl",
+    "chile",
+    "webpay",
+    "donaciones",
+    "youtube",
+    "obs",
+    "stickers",
+    "futbol"
+  ],
+  "license": "MIT"
+}

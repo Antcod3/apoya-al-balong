@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBS Overlay — Apoya al Balong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #F4F7F5;
+    }
+
+    body.preview-mode {
+      background:
+        linear-gradient(135deg, rgba(6, 12, 9, 0.85), rgba(11, 28, 20, 0.85)),
+        repeating-conic-gradient(#122019 0% 25%, #0B1511 0% 50%) 50% / 36px 36px;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 46px;
+    }
+
+    .alert-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-width: 560px;
+      max-width: 820px;
+      padding: 20px 30px 20px 22px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(7, 17, 12, 0.96), rgba(14, 34, 25, 0.96));
+      border: 3px solid #19E06F;
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(25, 224, 111, 0.35);
+      transform: translateY(150%) scale(0.92);
+      opacity: 0;
+      transition: transform 520ms cubic-bezier(0.18, 1.25, 0.32, 1), opacity 320ms ease;
+    }
+
+    .alert-card.show {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .alert-card.capitan {
+      border-color: #F4C542;
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.68),
+        0 0 52px rgba(244, 197, 66, 0.42);
+      background: linear-gradient(135deg, rgba(16, 14, 6, 0.97), rgba(32, 26, 9, 0.97));
+    }
+
+    .alert-sticker {
+      width: 124px;
+      height: 124px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+      animation: bounceIn 750ms ease;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.4) rotate(-14deg); }
+      55% { transform: scale(1.12) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .alert-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #19E06F;
+      margin-bottom: 4px;
+    }
+
+    .alert-card.capitan .alert-kicker {
+      color: #F4C542;
+    }
+
+    .alert-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .alert-name {
+      font-family: 'Barlow Condensed', Impact, sans-serif;
+      font-size: 2.9rem;
+      font-weight: 900;
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+    }
+
+    .alert-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(25, 224, 111, 0.18);
+      color: #35F587;
+      border: 1px solid rgba(25, 224, 111, 0.5);
+    }
+
+    .alert-card.capitan .alert-amount {
+      background: rgba(244, 197, 66, 0.2);
+      color: #FFE07D;
+      border-color: rgba(244, 197, 66, 0.55);
+    }
+
+    .alert-message {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #E3EEE8;
+      max-width: 560px;
+      word-break: break-word;
+    }
+
+    .alert-folio {
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #8EA499;
+    }
+
+    .preview-toolbar {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(6, 12, 9, 0.92);
+      border: 1px solid rgba(25, 224, 111, 0.4);
+      font-size: 0.85rem;
+    }
+
+    body.preview-mode .preview-toolbar {
+      display: flex;
+    }
+
+    .preview-btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #19E06F;
+      color: #04140B;
+    }
+
+    .preview-btn.gold {
+      background: #F4C542;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-toolbar">
+    <span><strong>Vista previa OBS (1280×720)</strong> — En OBS usa esta misma URL sin <code>?preview=1</code>.</span>
+    <button id="testGreen" type="button" class="preview-btn">Probar Aporte</button>
+    <button id="testGold" type="button" class="preview-btn gold">Probar Capitán</button>
+  </div>
+
+  <div class="stage">
+    <div id="alertCard" class="alert-card" role="status" aria-live="polite">
+      <img id="alertSticker" class="alert-sticker" src="/api/stickers/golazo.svg?preview=1" alt="" />
+      <div>
+        <div id="alertKicker" class="alert-kicker">⚽ NUEVO APOYO VÍA FLOW.CL</div>
+        <div class="alert-head">
+          <span id="alertName" class="alert-name">Hincha</span>
+          <span id="alertAmount" class="alert-amount">$5.000</span>
+        </div>
+        <p id="alertMessage" class="alert-message">¡Aguante El Balong!</p>
+        <div id="alertFolio" class="alert-folio">BLG-0001 • APOYAALBALONG</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
+    if (isPreview) document.body.classList.add('preview-mode');
+
+    const card = document.getElementById('alertCard');
+    const stickerEl = document.getElementById('alertSticker');
+    const kickerEl = document.getElementById('alertKicker');
+    const nameEl = document.getElementById('alertName');
+    const amountEl = document.getElementById('alertAmount');
+    const messageEl = document.getElementById('alertMessage');
+    const folioEl = document.getElementById('alertFolio');
+
+    const queue = [];
+    let showing = false;
+
+    function playChime(isGold) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = isGold ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.09);
+          osc.stop(ctx.currentTime + idx * 0.09 + 0.38);
+        });
+      } catch {
+        // Navegador sin interacción previa puede bloquear audio automático
+      }
+    }
+
+    function showNext() {
+      if (showing || !queue.length) return;
+      showing = true;
+      const item = queue.shift();
+      const isCapitan = item.tierId === 'capitan';
+
+      card.classList.toggle('capitan', isCapitan);
+      stickerEl.src = `/api/stickers/${encodeURIComponent(item.stickerId || 'golazo')}.svg?preview=1`;
+      kickerEl.textContent = item.tierName
+        ? `★ NUEVO SOCIO ${item.tierName.toUpperCase()} • FLOW.CL`
+        : '⚽ NUEVO APOYO CONFIRMADO • FLOW.CL';
+      nameEl.textContent = item.displayName || 'Hincha';
+      amountEl.textContent = '$' + Math.round(Number(item.amountClp) || 0).toLocaleString('es-CL');
+      messageEl.textContent = item.message || '¡Aguante El Balong!';
+      folioEl.textContent = `${item.memberFolio || 'BLG-LIVE'}  •  STICKER: ${item.stickerName || 'GOLAZO'}`;
+
+      // Reiniciar animación del sticker
+      stickerEl.style.animation = 'none';
+      void stickerEl.offsetWidth;
+      stickerEl.style.animation = '';
+
+      card.classList.add('show');
+      playChime(isCapitan);
+
+      const durationMs = isCapitan ? 7500 : 5800;
+      setTimeout(() => {
+        card.classList.remove('show');
+        setTimeout(() => {
+          showing = false;
+          showNext();
+        }, 600);
+      }, durationMs);
+    }
+
+    function enqueue(payload) {
+      queue.push(payload);
+      showNext();
+    }
+
+    if (window.EventSource) {
+      const es = new EventSource('/api/events/stream');
+      es.addEventListener('donation', (evt) => {
+        try {
+          enqueue(JSON.parse(evt.data));
+        } catch {
+          // ignore
+        }
+      });
+    }
+
+    document.getElementById('testGreen').addEventListener('click', () => {
+      enqueue({
+        displayName: 'Cote_Maipú',
+        amountClp: 5000,
+        tierName: null,
+        stickerId: 'golazo',
+        stickerName: '¡GOLAZO!',
+        memberFolio: 'BLG-0042',
+        message: '¡Qué tremendo relato hoy cabros! Aguante El Balong desde Maipú.',
+      });
+    });
+
+    document.getElementById('testGold').addEventListener('click', () => {
+      enqueue({
+        displayName: 'PatoConce',
+        amountClp: 11990,
+        tierId: 'capitan',
+        tierName: 'Capitán',
+        stickerId: 'capitan-oro',
+        stickerName: 'CAPITÁN ORO',
+        memberFolio: 'BLG-0043',
+        message: 'Me hice Socio Capitán por Flow.cl para que todo quede en el canal.',
+      });
+    });
+
+    if (isPreview) {
+      setTimeout(() => document.getElementById('testGold').click(), 500);
+    }
+  </script>
+</body>
+</html>

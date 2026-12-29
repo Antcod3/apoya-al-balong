@@ -1,0 +1,19 @@
+# Dependencias y logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Secretos y entorno local
+.env
+.env.local
+.env.*.local
+
+# Datos persistentes locales (órdenes, carnets, inbox de webhooks)
+data/
+*.tmp
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
